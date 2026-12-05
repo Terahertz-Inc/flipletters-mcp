@@ -14,7 +14,7 @@ render MP4s, and send boards to a team library or a Postiz social queue.
 
 - 📚 **Docs:** [flipletters.com/mcp](https://flipletters.com/mcp) · [flipcode reference](https://flipletters.com/docs)
 - 🌐 **Endpoint:** `https://app.flipletters.com/mcp/v1` (Streamable HTTP; alias `https://app.flipletters.com/api/mcp`)
-- 🔑 **API key:** [FlipLetters Studio](https://app.flipletters.com) → **Account → API keys & agents** (keys start with `flk_`; free to create)
+- 🔐 **Auth:** OAuth 2.1 (sign in with your FlipLetters account) or an API key from [FlipLetters Studio](https://app.flipletters.com) → **Account → API keys & agents** (keys start with `flk_`; free to create). Draft tools need neither.
 - 💻 **Local, no key:** `npx -y flipletters-mcp-server` (draft tools over stdio)
 - 🗂️ **Registry name:** `com.flipletters/mcp`
 
@@ -26,7 +26,16 @@ render MP4s, and send boards to a team library or a Postiz social queue.
 
 ## Connect
 
-### Hosted (every `tools/call` needs a `flk_` key)
+### Hosted
+
+The draft tools (flipcode reference, example board, validate, template URL)
+work without signing in. Render, team and Postiz tools need a FlipLetters
+account: connect with **OAuth** (clients that support MCP OAuth find it from
+the server's `WWW-Authenticate` header and
+[`/.well-known/oauth-protected-resource`](https://app.flipletters.com/.well-known/oauth-protected-resource);
+authorization server `https://app.flipletters.com`, scope `flipletters`), or
+send a `flk_` key as `Authorization: Bearer flk_…`. With OAuth, leave out the
+`headers` / `--header` lines below and use the client's Connect button.
 
 **Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
 
@@ -85,10 +94,11 @@ Then ask: *"Make a trainboard that flips through 'NOW BOARDING', 'GATE 12', 'ON 
 
 ## Tools
 
-Listing tools (`GET https://app.flipletters.com/mcp/v1` or `tools/list`) is
-open. On the hosted server, every `tools/call` needs `Authorization: Bearer flk_…`.
+As of server version 0.3.1. Listing tools (`GET https://app.flipletters.com/mcp/v1`
+or `tools/list`) is open, and the draft tools run without signing in. Render,
+team, workspace and Postiz tools need OAuth sign-in or `Authorization: Bearer flk_…`.
 
-### Draft
+### Draft (no sign-in)
 
 | Tool | What it does |
 |---|---|
@@ -97,16 +107,17 @@ open. On the hosted server, every `tools/call` needs `Authorization: Bearer flk_
 | `flipletters_validate_board` | Parse a draft: normalized code, warnings, and a share URL. |
 | `flipletters_template_url` | A readable Studio URL where each query parameter mirrors one flipcode line. |
 
-### Render and share
+### Render and share (sign-in)
 
 | Tool | What it does |
 |---|---|
+| `flipletters_create_animation` | One call from plain text to an MP4: builds a board on a text template, checks it, and cloud-renders it under the owner's plan. Optional theme and colours. |
 | `flipletters_render_board` | Start a cloud MP4 render under the key owner's plan. |
 | `flipletters_render_status` | Poll a render job. |
 | `flipletters_list_teams` | Teams the key owner belongs to. |
 | `flipletters_share_to_team` | Share a board into a Team Library. |
 
-### Workspaces and Postiz
+### Workspaces and Postiz (sign-in)
 
 | Tool | What it does |
 |---|---|
@@ -115,7 +126,7 @@ open. On the hosted server, every `tools/call` needs `Authorization: Bearer flk_
 | `flipletters_list_postiz_integrations` | Connected social channels for a project's Postiz account. |
 | `flipletters_share_to_postiz` | Upload media and schedule, draft, or post it through Postiz. |
 
-Creating a key is free. Render usage follows the key owner's plan (free export
+Creating an account or key is free. Render usage follows the key owner's plan (free export
 quota, Premium, or Studio), the same as in the Studio UI.
 
 ## Discovery
@@ -124,10 +135,12 @@ quota, Premium, or Studio), the same as in the Studio UI.
 |---|---|
 | `GET https://app.flipletters.com/mcp/v1` | Server info and tool list (no key). |
 | `GET https://app.flipletters.com/.well-known/mcp/server.json` | MCP server manifest. |
+| `GET https://app.flipletters.com/.well-known/oauth-protected-resource` | OAuth protected-resource metadata (RFC 9728). |
 | `GET https://flipletters.com/llms.txt` | Agent-readable site summary. |
 
 ## Links
 
 - [flipletters.com](https://flipletters.com) · [Studio](https://app.flipletters.com) · [Privacy](https://flipletters.com/privacy) · [Terms](https://flipletters.com/terms)
 - npm: [`flipletters-mcp-server`](https://www.npmjs.com/package/flipletters-mcp-server) · [`@flipletters/flipcode`](https://www.npmjs.com/package/@flipletters/flipcode)
-- Contact: dev@flipletters.com
+- Docs: [flipletters.com/mcp](https://flipletters.com/mcp) · [Connect guide](https://flipletters.com/connect)
+- Support: support@flipletters.com
