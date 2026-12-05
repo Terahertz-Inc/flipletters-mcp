@@ -7,7 +7,7 @@ description: Design, validate, or render FlipLetters split-flap / flip-dot board
 
 Every tool named below comes from FlipLetters at `https://app.flipletters.com/mcp/v1`.
 
-Every tools/call needs a FlipLetters account. Set `FLIPLETTERS_API_KEY` to a `flk_` key from Studio → Account → API keys & agents, or complete OAuth in the client.
+The draft tools (reference, example, validate, template URL) work without an account. Render, team and Postiz tools need a FlipLetters account: complete OAuth in the client, or set `FLIPLETTERS_API_KEY` to a `flk_` key from Studio → Account → API keys & agents.
 
 ## Steps
 
